@@ -1,0 +1,21 @@
+# Trivia Bíblica
+
+Trivia de 15 preguntas para jugar en grupo de manera individual: cada persona entra con un link o código desde su celular y el anfitrión controla el juego desde una laptop o TV.
+
+Es una app independiente de "Noche de parejas": tiene su propia API y se publica como un proyecto aparte.
+
+## Publicar en Vercel
+
+Dentro de esta carpeta: `npx vercel --prod`.
+
+El proyecto `trivia-biblica` usa la misma base de datos Upstash for Redis que "Noche de parejas". Las claves llevan el prefijo `tb:`, así que las salas no se mezclan, pero los dos juegos comparten el límite de uso del plan.
+
+Subir cambios a GitHub no publica nada: hay que ejecutar el comando.
+
+## Probar en local
+
+`npx vercel dev` (usa memoria si no hay base de datos).
+
+## Cambiar las preguntas
+
+Están en la lista `T` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita bíblica. Salen en ese orden.
