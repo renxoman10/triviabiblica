@@ -178,7 +178,7 @@ html.host .count{font-size:1.7rem}
 <script>
 {
 // ---------- Preguntas ----------
-// [pregunta, opciones, posición de la correcta (0 a 3), cita]. Salen en este orden, de fácil a difícil.
+// [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
 const T=[
 ["¿Quién construyó el arca?",["Moisés","Noé","Abraham","Salomón"],1,"Génesis 6:13-22"],
 ["¿Con qué derribó David a Goliat?",["Una lanza","Un arco y una flecha","Una quijada de asno","Una honda y una piedra"],3,"1 Samuel 17:49"],
@@ -188,13 +188,13 @@ const T=[
 ["¿Qué mar cruzó Israel en seco al salir de Egipto?",["Mar Muerto","Mar de Galilea","Mar Rojo","Mar Mediterráneo"],2,"Éxodo 14:21-22; 15:4"],
 ["¿A quién vendieron sus hermanos por veinte piezas de plata?",["José","Benjamín","Jacob","Esaú"],0,"Génesis 37:28"],
 ["¿Qué discípulo dijo que no creería sin ver las heridas de Jesús?",["Felipe","Andrés","Natanael","Tomás"],3,"Juan 20:24-25"],
-["¿A quién resucitó Jesús cuando ya llevaba cuatro días en el sepulcro?",["Jairo","Lázaro","Dorcas","Esteban"],1,"Juan 11:39-44"],
-["¿Qué se menciona primero en el fruto del Espíritu?",["Gozo","Paz","Fe","Amor"],3,"Gálatas 5:22-23"],
-["¿A qué se dedicaba Mateo cuando Jesús lo llamó?",["Cobraba impuestos","Era pescador","Era médico","Era carpintero"],0,"Mateo 9:9"],
+["¿A quién resucitó Jesús cuando ya llevaba cuatro días en el sepulcro?",["Jairo","Lázaro","Dorcas","Esteban"],1,"Juan 11:17, 43-44"],
 ["¿Qué profeta subió al cielo en un torbellino?",["Eliseo","Isaías","Elías","Ezequiel"],2,"2 Reyes 2:11"],
 ["¿En qué isla estaba Juan cuando recibió la visión del Apocalipsis?",["Patmos","Malta","Chipre","Creta"],0,"Apocalipsis 1:9"],
-["¿Quién fue elegido para tomar el lugar de Judas entre los doce?",["Bernabé","Silas","Matías","Timoteo"],2,"Hechos 1:26"],
-["¿Quién se durmió mientras Pablo predicaba y cayó de una ventana?",["Tíquico","Eutico","Epafras","Onésimo"],1,"Hechos 20:9"]
+["¿Cómo se llamaba el siervo a quien Pedro le cortó la oreja derecha?",["Rufo","Alejandro","Cleofas","Malco"],3,"Juan 18:10"],
+["¿Quién fue elegido para tomar el lugar de Judas entre los apóstoles?",["Bernabé","Silas","Matías","Timoteo"],2,"Hechos 1:26"],
+["¿Qué joven se durmió mientras Pablo hablaba y cayó del tercer piso?",["Tíquico","Eutico","Epafras","Onésimo"],1,"Hechos 20:9"],
+["¿Qué juez de Israel era zurdo?",["Gedeón","Jefté","Otoniel","Aod"],3,"Jueces 3:15"]
 ];
 // puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
 const MAXP=100, STEP=3, MINP=65;
@@ -312,7 +312,7 @@ function tick(){
 const boardHTML=()=>`<ol class="board">${ranking().map(c=>`<li class="${c.pos===1&&c.pts>0?'lead':''} ${c.id===S.id?'me':''}"><span class="pos">${c.pos}</span><span class="nm">${esc(c.name)}${c.id===S.id?' (tú)':''}</span><span class="pts">${c.pts}</span></li>`).join('')}</ol>`;
 const logo='<div class="logo" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div>';
 const qtag=()=>`<span class="tag">Pregunta ${room.qi+1} de ${T.length}</span>`;
-const padsReveal=()=>`<div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]} ${i===cur()[2]?'win':'off'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div><p class="ref">${esc(cur()[3])}</p>`;
+const padsReveal=()=>`<div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]} ${i===cur()[2]?'win':'off'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div><p class="ref">${esc(cur()[3])} (RVR1960)</p>`;
 const END=`<div class="row danger"><button class="ghost" id="eg">Terminar este juego</button></div>
   <div class="confirm" id="egq" hidden><p>¿Terminar el juego ahora? Todos vuelven a la sala.</p><button id="egy">Sí, terminar</button><button class="sec" id="egn">Cancelar</button></div>`;
 
