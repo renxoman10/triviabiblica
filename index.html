@@ -196,6 +196,8 @@ const T=[
 ["¿Quién fue elegido para tomar el lugar de Judas entre los doce?",["Bernabé","Silas","Matías","Timoteo"],2,"Hechos 1:26"],
 ["¿Quién se durmió mientras Pablo predicaba y cayó de una ventana?",["Tíquico","Eutico","Epafras","Onésimo"],1,"Hechos 20:9"]
 ];
+// puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
+const MAXP=100, STEP=3, MINP=65;
 const SECS=20, GRACE=800, L='ABCD', C='abcd';
 
 // ---------- utilidades ----------
@@ -234,10 +236,16 @@ const byName=l=>(l||[]).slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{se
 const now=()=>Date.now()+off;
 const qkey=()=>room.rid+'-'+room.qi;
 const cur=()=>T[room.qi];
-const marksNow=()=>room.marks[qkey()]||[];
+const marksNow=()=>room.marks[qkey()]||{}; // {id: puntos}
+// el servidor guarda cada respuesta como "opción:hora de llegada"
+const pick=id=>answers[id]==null?null:+String(answers[id]).split(':')[0];
+const when=id=>+String(answers[id]).split(':')[1]||0;
+const right=id=>pick(id)===cur()[2];
+// lugar = cuántos acertaron antes; las respuestas incorrectas no ocupan lugar
+const speedPts=id=>Math.max(MINP,MAXP-STEP*players.filter(p=>right(p.id)&&when(p.id)<when(id)).length);
 function ranking(){
   const s={};players.forEach(p=>s[p.id]=0);
-  for(const k in room.marks)for(const id of room.marks[k])if(id in s)s[id]++;
+  for(const k in room.marks)for(const id in room.marks[k])if(id in s)s[id]+=room.marks[k][id];
   const r=players.map(p=>({...p,pts:s[p.id]})).sort((a,b)=>b.pts-a.pts); // players ya viene en orden alfabético
   let pos=0;r.forEach((c,i)=>{if(!i||c.pts!==r[i-1].pts)pos=i+1;c.pos=pos});
   r.forEach((c,i)=>{c.tie=r[i-1]?.pts===c.pts||r[i+1]?.pts===c.pts});
@@ -261,7 +269,7 @@ async function poll(){
     if(!S.hk||!room)room=j.room;
     players=byName(j.players);
     if(sameQ(j.room))answers=j.answers||{};
-    if(!S.hk&&S.id&&room.phase==='question'&&answers[S.id]!=null&&picks[qkey()]==null)picks[qkey()]=+answers[S.id];
+    if(!S.hk&&S.id&&room.phase==='question'&&answers[S.id]!=null&&picks[qkey()]==null)picks[qkey()]=pick(S.id);
     if(S.id&&!me()){delete S.id;save()}
     if(fails>2)toast('Conectado de nuevo');
     fails=0;draw();
@@ -353,11 +361,12 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
       <h2 id="cnt"></h2>
       <ul class="people" id="cl"></ul>
       <button class="start" id="sg">Empezar trivia</button>
-      <p class="muted">${T.length} preguntas, ${SECS} segundos cada una. Cada juego empieza con el marcador en cero.</p>
+      <p class="muted">${T.length} preguntas, ${SECS} segundos cada una. Mientras más rápido aciertes, más puntos ganas. Cada juego empieza con el marcador en cero.</p>
       <details class="how"><summary>Cómo se juega</summary><ol>
         <li>Cada persona escanea el código con su celular y escribe su nombre.</li>
         <li>La pregunta sale en esta pantalla y en los celulares. Cada quien toca su respuesta.</li>
-        <li>La respuesta se revela cuando todos contestan o cuando se acaba el tiempo. Cada acierto vale un punto.</li>
+        <li>La respuesta se revela cuando todos contestan o cuando se acaba el tiempo.</li>
+        <li>El primero en acertar gana ${MAXP} puntos, el segundo ${MAXP-STEP}, y así de ${STEP} en ${STEP} hasta un mínimo de ${MINP}. Si cambias tu respuesta, cuenta la hora del último cambio.</li>
         <li>Con la barra espaciadora revelas la respuesta y pasas a la siguiente pregunta.</li>
       </ol></details>
       <div id="bdw" class="stack" hidden><h2>Marcador del último juego</h2><div id="bd"></div></div>
@@ -386,7 +395,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
   <h1 class="q">${esc(cur()[0])}</h1>
   ${padsReveal()}
   <div class="foot"><h2 id="hit" class="count"></h2><button id="nx">${room.qi+1>=T.length?'Ver resultados':'Siguiente pregunta'}<kbd>Espacio</kbd></button></div>
-  <p class="muted" style="margin:.5rem 0 .7rem">Toca a un jugador para dar o quitar su punto.</p>
+  <p class="muted" style="margin:.5rem 0 .7rem">Toca a un jugador para dar o quitar sus puntos.</p>
   <ul class="people" id="rl"></ul>
   <div class="standing" id="top3"></div>
   ${END}
@@ -456,7 +465,7 @@ function fill(v){
   if(v==='h-final'||v==='p-final'){fillPodium();setHTML($('#bd'),boardHTML())}
   if(v==='p-final'){
     const c=ranking().find(c=>c.id===S.id);
-    setText($('#ps'),!c||!c.pts?'Esta vez no sumaste puntos. ¡A la próxima!':`Quedaste en el puesto ${c.pos}${c.tie?' (empate)':''} con ${pts(c.pts)} de ${T.length}.`);
+    setText($('#ps'),!c||!c.pts?'Esta vez no sumaste puntos. ¡A la próxima!':`Quedaste en el puesto ${c.pos}${c.tie?' (empate)':''} con ${pts(c.pts)}.`);
   }
 }
 
@@ -465,21 +474,21 @@ function fillQuestion(){
   document.querySelectorAll('.pad').forEach(b=>{const i=+b.dataset.v;b.disabled=over;b.classList.toggle('pick',pk===i);b.classList.toggle('off',pk!=null&&pk!==i);b.setAttribute('aria-pressed',pk===i)});
   st.className='status'+(over?' over':pk!=null?' set':'');
   setText(st,over?(pk!=null?`Pregunta cerrada. Tu respuesta: la ${L[pk]}.`:'Se acabó el tiempo.')
-    :pk!=null?`Tu respuesta: la ${L[pk]}. Puedes cambiarla mientras la pregunta siga abierta.`
-    :'Toca tu respuesta.');
+    :pk!=null?`Tu respuesta: la ${L[pk]}. Si la cambias, cuenta como respuesta nueva y pierdes rapidez.`
+    :'Toca tu respuesta. ¡Mientras más rápido, más puntos!');
 }
 
 function fillReveal(){
   const marks=marksNow();
-  setText($('#hit'),`Acertaron ${players.filter(p=>marks.includes(p.id)).length} de ${players.length}`);
-  setHTML($('#rl'),players.map(p=>{const a=answers[p.id],ok=marks.includes(p.id),said=a==null?'Sin respuesta':'Eligió la '+L[+a];
-    return `<li class="slot"><button class="mk ${ok?'done':a==null?'miss':''}" data-id="${esc(p.id)}" aria-pressed="${ok}" aria-label="${esc(p.name)}: ${said}. ${ok?'Tiene el punto':'Sin punto'}"><span>${esc(p.name)}</span><span class="who" aria-hidden="true"><span class="on">${a==null?'Sin respuesta':L[+a]}</span></span></button></li>`}).join(''));
+  setText($('#hit'),`Acertaron ${players.filter(p=>marks[p.id]).length} de ${players.length}`);
+  setHTML($('#rl'),players.map(p=>{const a=pick(p.id),n=marks[p.id],ok=!!n,said=a==null?'Sin respuesta':'Eligió la '+L[a];
+    return `<li class="slot"><button class="mk ${ok?'done':a==null?'miss':''}" data-id="${esc(p.id)}" aria-pressed="${ok}" aria-label="${esc(p.name)}: ${said}. ${ok?'Ganó '+n+' puntos':'Sin puntos'}"><span>${esc(p.name)}</span><span class="who" aria-hidden="true"><span class="on">${a==null?'Sin respuesta':L[a]}</span>${ok?`<span>+${n}</span>`:''}</span></button></li>`}).join(''));
   const r=ranking().filter(c=>c.pts>0).slice(0,3);
   setHTML($('#top3'),r.length?`<h2>Van ganando</h2>${r.map(c=>`<span class="tag">${c.pos}. ${esc(c.name)} · ${c.pts}</span>`).join('')}`:'');
 }
 function fillMine(){
-  const ok=marksNow().includes(S.id),mine=answers[S.id];
-  setHTML($('#res'),`<div class="result ${ok?'yes':'no'}"><p class="big">${ok?'¡Correcto!':'Esta vez no'}</p><p>${ok?'+1 punto para ti':mine==null?'No alcanzaste a responder':+mine===cur()[2]?'El anfitrión quitó este punto':`Elegiste la ${L[+mine]}; la correcta era la ${L[cur()[2]]}`}</p></div>`);
+  const n=marksNow()[S.id],ok=!!n,mine=pick(S.id);
+  setHTML($('#res'),`<div class="result ${ok?'yes':'no'}"><p class="big">${ok?'¡Correcto!':'Esta vez no'}</p><p>${ok?`+${n} puntos${n===MAXP?'. ¡Fuiste el más rápido!':''}`:mine==null?'No alcanzaste a responder':mine===cur()[2]?'El anfitrión quitó estos puntos':`Elegiste la ${L[mine]}; la correcta era la ${L[cur()[2]]}`}</p></div>`);
   const r=ranking(),c=r.find(x=>x.id===S.id),pos=$('#pos');
   pos.hidden=!c?.pts;if(c?.pts)setText(pos,`Vas en el puesto ${c.pos} de ${r.length}`);
 }
@@ -513,15 +522,16 @@ async function reveal(){
     const j=await api('state',null,{code:S.code,hk:S.hk});
     if(!same())return; // el anfitrión terminó el juego mientras tanto
     players=byName(j.players);answers=j.answers||{};
-    r.marks[q]=players.filter(p=>answers[p.id]!=null&&+answers[p.id]===cur()[2]).map(p=>p.id);
+    r.marks[q]=Object.fromEntries(players.filter(p=>right(p.id)).map(p=>[p.id,speedPts(p.id)]));
     r.phase='reveal';push();
   }catch(e){
     if(same()){retryAt=Date.now()+3000;if(b)b.disabled=false;toast(e.message)}
   }finally{revealing=false}
 }
 function toggle(id){
-  const m=marksNow();
-  room.marks[qkey()]=m.includes(id)?m.filter(x=>x!==id):[...m,id];push();
+  const m={...marksNow()};
+  if(m[id])delete m[id];else m[id]=right(id)?speedPts(id):MINP; // un punto dado a mano vale el mínimo
+  room.marks[qkey()]=m;push();
 }
 function next(){
   if(room.phase!=='reveal')return;
@@ -550,7 +560,8 @@ document.addEventListener('keydown',e=>{
 // ---------- acciones del jugador ----------
 async function answer(v){
   if(room.locked||room.deadline-now()<=0)return;
-  const k=qkey(),prev=picks[k];picks[k]=v;fillQuestion();
+  const k=qkey(),prev=picks[k];if(prev===v)return; // tocar la misma no le hace perder rapidez
+  picks[k]=v;fillQuestion();
   try{await api('answer',{code:S.code,id:S.id,rid:room.rid,qi:room.qi,v})}
   catch(e){if(picks[k]===v)picks[k]=prev;draw();toast(e.message)}
 }

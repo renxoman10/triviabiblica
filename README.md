@@ -16,6 +16,10 @@ Subir cambios a GitHub no publica nada: hay que ejecutar el comando.
 
 `npx vercel dev` (usa memoria si no hay base de datos).
 
+## Puntaje
+
+El primero en acertar gana 100 puntos y cada siguiente 3 menos, hasta un mínimo de 65. Las respuestas incorrectas valen 0 y no ocupan lugar. Se ajusta con `MAXP`, `STEP` y `MINP` en `index.html`.
+
 ## Cambiar las preguntas
 
 Están en la lista `T` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita bíblica. Salen en ese orden.

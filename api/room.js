@@ -152,8 +152,9 @@ export default async function handler(req, res) {
         return send(res, 409, { error: 'Se acabó el tiempo.' });
       const id = clean(b.id, 8), v = String(b.v);
       if (!id || !/^[0-3]$/.test(v)) return send(res, 400, { error: 'Respuesta no válida.' });
+      // se guarda la hora de llegada: los más rápidos ganan más puntos
       const key = K.ans(code, room);
-      await pipe([['HSET', key, id, v], ['EXPIRE', key, TTL]]);
+      await pipe([['HSET', key, id, v + ':' + Date.now()], ['EXPIRE', key, TTL]]);
       return send(res, 200, { ok: true });
     }
 
