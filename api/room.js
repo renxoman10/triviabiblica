@@ -4,7 +4,7 @@ const DB_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const DB_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24; // las salas duran 24 horas
 const MAX_PLAYERS = 100;
-const VER = '7'; // igual que en index.html
+const VER = '8'; // igual que en index.html
 const mem = globalThis.__salasTB || (globalThis.__salasTB = new Map());
 
 // prefijo propio: permite compartir la base de datos con otros juegos
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
         if (!ex) break;
       }
       const hk = rnd(20);
-      const room = { code, phase: 'lobby', qi: 0, rid: 0, marks: {}, deadline: 0, locked: false };
+      const room = { code, set: 'biblia', phase: 'lobby', qi: 0, rid: 0, marks: {}, deadline: 0, locked: false };
       await pipe([
         ['SET', K.room(code), JSON.stringify(room), 'EX', TTL],
         ['SET', K.hk(code), hk, 'EX', TTL],
@@ -103,7 +103,8 @@ export default async function handler(req, res) {
 
       const r = b.room || {};
       const room = {
-        code, phase: ['lobby', 'question', 'reveal', 'final'].includes(r.phase) ? r.phase : 'lobby',
+        code, set: /^[a-z]{1,20}$/.test(r.set || '') ? r.set : 'biblia',
+        phase: ['lobby', 'question', 'reveal', 'final'].includes(r.phase) ? r.phase : 'lobby',
         qi: r.qi | 0, rid: r.rid | 0, marks: r.marks || {}, deadline: +r.deadline || 0, locked: !!r.locked,
       };
       const s = JSON.stringify(room);

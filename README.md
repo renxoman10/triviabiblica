@@ -24,4 +24,4 @@ El primero en acertar gana 100 puntos y cada siguiente 3 menos, hasta un mínimo
 
 ## Cambiar las preguntas
 
-Están en la lista `T` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita bíblica. Salen en ese orden.
+Están en las listas `BIBLIA` y `PERU` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita o dato. El anfitrión elige cuál jugar en la sala. Salen en ese orden.

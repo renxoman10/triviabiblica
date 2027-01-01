@@ -168,7 +168,9 @@ html.host .count{font-size:1.7rem}
 .foot{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between;margin-top:1.3rem}
 .board li.me{outline:.2rem solid var(--ink);outline-offset:-.2rem}
 .start{width:100%;min-height:4.6rem;font:600 1.6rem Fredoka,sans-serif;background:var(--c)}
-@media(hover:hover){.start:hover:not(:disabled){background-color:#ffd866!important}}
+.start.peru{background:#b3202c;color:var(--ink)}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem}
+@media(hover:hover){.start:hover:not(:disabled){background-color:#ffd866}.start.peru:hover:not(:disabled){background-color:#9c1a25}}
 </style>
 </head>
 <body>
@@ -179,11 +181,12 @@ html.host .count{font-size:1.7rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='7';
+const VER='8';
 
 // ---------- Preguntas ----------
-// [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
-const T=[
+// [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil.
+// Base: Reina Valera 1960.
+const BIBLIA=[
 ["¿En cuántos días hizo Dios los cielos y la tierra?",["3","6","10","40"],1,"Éxodo 20:11"],
 ["¿Cómo se llamaba la madre de Jesús?",["Marta","Elisabet","María","Ana"],2,"Lucas 1:30-31"],
 ["¿A quién le dio Dios las tablas de la ley en el monte Sinaí?",["Moisés","Josué","Abraham","Samuel"],0,"Éxodo 31:18"],
@@ -200,6 +203,28 @@ const T=[
 ["¿Quién dirigió la reconstrucción del muro de Jerusalén?",["Esdras","Zorobabel","Hageo","Nehemías"],3,"Nehemías 2:17; 6:15"],
 ["¿A qué ciudad quiso huir Jonás en lugar de ir a Nínive?",["Jope","Tarsis","Sidón","Damasco"],1,"Jonás 1:3"]
 ];
+// Historia del Perú: empieza en nivel medio. El último dato se muestra al revelar.
+const PERU=[
+["¿En qué ciudad capturaron los españoles a Atahualpa en 1532?",["Cusco","Cajamarca","Jauja","Tumbes"],1,"Francisco Pizarro lo capturó el 16 de noviembre de 1532"],
+["¿En qué combate murió Miguel Grau?",["Iquique","Arica","Angamos","Punta Gruesa"],2,"8 de octubre de 1879, a bordo del Huáscar"],
+["¿Qué cultura construyó la ciudad de barro de Chan Chan?",["Chimú","Nasca","Paracas","Wari"],0,"Está cerca de Trujillo, en La Libertad"],
+["¿Qué batalla de diciembre de 1824 selló la independencia del Perú?",["Junín","Zepita","Pichincha","Ayacucho"],3,"9 de diciembre de 1824, con Antonio José de Sucre al mando"],
+["¿Qué inca venció a los chancas e inició la gran expansión del Tahuantinsuyo?",["Pachacútec","Huáscar","Manco Cápac","Sinchi Roca"],0,"Gobernó en el siglo XV"],
+["¿Quién encabezó la gran rebelión de 1780 en el Cusco?",["Mateo Pumacahua","Túpac Amaru II","Juan Santos Atahualpa","Manco Inca"],1,"José Gabriel Condorcanqui, cacique de Tungasuca"],
+["¿Quién prometió pelear en Arica “hasta quemar el último cartucho”?",["Andrés A. Cáceres","Alfonso Ugarte","Leoncio Prado","Francisco Bolognesi"],3,"Batalla de Arica, 7 de junio de 1880"],
+["¿Qué gobernante decretó la abolición de la esclavitud en 1854?",["Agustín Gamarra","José Balta","Ramón Castilla","Manuel Pardo"],2,"Lo decretó en Huancayo, en diciembre de 1854"],
+["¿Qué gobernante inició la reforma agraria de 1969?",["Juan Velasco Alvarado","Fernando Belaunde","Manuel Prado","Francisco Morales Bermúdez"],0,"Decreto Ley 17716, del 24 de junio de 1969"],
+["¿Qué arqueólogo dirigió el hallazgo del Señor de Sipán en 1987?",["Julio C. Tello","Federico Kauffmann Doig","Luis G. Lumbreras","Walter Alva"],3,"En Huaca Rajada, Lambayeque"],
+["¿Qué tratado de 1883 puso fin a la guerra entre Perú y Chile?",["Tratado de Lima","Tratado de Ancón","Tratado de Salomón-Lozano","Protocolo de Río"],1,"Firmado el 20 de octubre de 1883"],
+["¿En qué valle se encuentra la ciudad sagrada de Caral?",["Chicama","Rímac","Supe","Virú"],2,"En la provincia de Barranca, al norte de Lima"],
+["¿Quién fue el primer virrey del Perú?",["Francisco de Toledo","Blasco Núñez Vela","Antonio de Mendoza","Andrés Hurtado de Mendoza"],1,"Llegó en 1544 a aplicar las Leyes Nuevas"],
+["¿Quién fue el primero en llevar el título de presidente del Perú?",["José de La Mar","José Bernardo de Tagle","José de la Riva Agüero","Francisco Xavier de Luna Pizarro"],2,"El Congreso lo nombró en febrero de 1823"],
+["¿En el gobierno de quién se aprobó el voto femenino, en 1955?",["Manuel A. Odría","José Luis Bustamante y Rivero","Manuel Prado","Óscar R. Benavides"],0,"Ley 12391, de septiembre de 1955"]
+];
+const SETS={
+  biblia:{name:'Trivia Bíblica',q:BIBLIA,src:' (RVR1960)'},
+  peru:{name:'Historia del Perú',q:PERU,src:''}
+};
 // puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
 const MAXP=100, STEP=3, MINP=65;
 const SECS=20, GRACE=800, L='ABCD', C='abcd';
@@ -246,7 +271,9 @@ let room=null, players=[], answers={}, off=0, key='', pollT=null, fails=0, picks
 const byName=l=>(l||[]).slice().sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'})||(x.id<y.id?-1:1));
 const now=()=>Date.now()+off;
 const qkey=()=>room.rid+'-'+room.qi;
-const cur=()=>T[room.qi];
+const set=()=>SETS[room.set]||SETS.biblia;
+const total=()=>set().q.length;
+const cur=()=>set().q[room.qi];
 const marksNow=()=>room.marks[qkey()]||{}; // {id: puntos}
 // el servidor guarda cada respuesta como "opción:hora de llegada"
 const pick=id=>answers[id]==null?null:+String(answers[id]).split(':')[0];
@@ -333,8 +360,8 @@ function tick(){
 
 const boardHTML=()=>`<ol class="board">${ranking().map(c=>`<li class="${c.pos===1&&c.pts>0?'lead':''} ${c.id===S.id?'me':''}"><span class="pos">${c.pos}</span><span class="nm">${esc(c.name)}${c.id===S.id?' (tú)':''}</span><span class="pts">${c.pts}</span></li>`).join('')}</ol>`;
 const logo='<div class="logo" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div>';
-const qtag=()=>`<span class="tag">Pregunta ${room.qi+1} de ${T.length}</span>`;
-const padsReveal=()=>`<div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]} ${i===cur()[2]?'win':'off'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div><p class="ref">${esc(cur()[3])} (RVR1960)</p>`;
+const qtag=()=>`<span class="tag">Pregunta ${room.qi+1} de ${total()}</span>`;
+const padsReveal=()=>`<div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]} ${i===cur()[2]?'win':'off'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div><p class="ref">${esc(cur()[3])}${set().src}</p>`;
 const END=`<div class="row danger"><button class="ghost" id="eg">Terminar este juego</button></div>
   <div class="confirm" id="egq" hidden><p>¿Terminar el juego ahora? Todos vuelven a la sala.</p><button id="egy">Sí, terminar</button><button class="sec" id="egn">Cancelar</button></div>`;
 
@@ -343,7 +370,7 @@ wait:()=>`<div class="wrap"><p class="muted">Conectando con la sala…</p></div>
 
 home:()=>{const H=load(HKEY);return `<div class="wrap narrow hero">
   ${logo}
-  <div class="stack"><h1>Trivia Bíblica</h1><p class="lead muted">${T.length} preguntas. Cada quien juega desde su celular.</p></div>
+  <div class="stack"><h1>Trivia Bíblica</h1><p class="lead muted">Cada quien juega desde su celular.</p></div>
   <form id="jf" class="stack">
     <label for="cd"><h2>Entrar a una sala</h2></label>
     <input id="cd" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" aria-describedby="je">
@@ -382,8 +409,9 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
     <section class="stack">
       <h2 id="cnt"></h2>
       <ul class="people" id="cl"></ul>
-      <button class="start" id="sg">Empezar trivia</button>
-      <p class="muted">${T.length} preguntas, ${SECS} segundos cada una. Mientras más rápido aciertes, más puntos ganas. Cada juego empieza con el marcador en cero.</p>
+      <h2>Elige qué jugar</h2>
+      <div class="starts">${Object.entries(SETS).map(([k,x])=>`<button class="start ${k}" data-set="${k}">${x.name}</button>`).join('')}</div>
+      <p class="muted">15 preguntas, ${SECS} segundos cada una. Mientras más rápido aciertes, más puntos ganas. Cada juego empieza con el marcador en cero.</p>
       <details class="how"><summary>Cómo se juega</summary><ol>
         <li>Cada persona escanea el código con su celular y escribe su nombre.</li>
         <li>La pregunta sale en esta pantalla y en los celulares. Cada quien toca su respuesta.</li>
@@ -403,7 +431,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
 </div>`,
 
 'h-question':()=>`<div class="wrap">
-  <div class="top">${qtag()}<span class="clock" id="clock" aria-hidden="true"></span></div>
+  <div class="top"><div class="row"><span class="tag">${set().name}</span>${qtag()}</div><span class="clock" id="clock" aria-hidden="true"></span></div>
   <div class="time" aria-hidden="true"><i id="tb"></i></div>
   <h1 class="q">${esc(cur()[0])}</h1>
   <div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
@@ -413,10 +441,10 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
 </div>`,
 
 'h-reveal':()=>`<div class="wrap">
-  <div class="top">${qtag()}</div>
+  <div class="top"><div class="row"><span class="tag">${set().name}</span>${qtag()}</div></div>
   <h1 class="q">${esc(cur()[0])}</h1>
   ${padsReveal()}
-  <div class="foot"><h2 id="hit" class="count"></h2><button id="nx">${room.qi+1>=T.length?'Ver resultados':'Siguiente pregunta'}<kbd>Espacio</kbd></button></div>
+  <div class="foot"><h2 id="hit" class="count"></h2><button id="nx">${room.qi+1>=total()?'Ver resultados':'Siguiente pregunta'}<kbd>Espacio</kbd></button></div>
   <p class="muted" style="margin:.5rem 0 .7rem">Toca a un jugador para dar o quitar sus puntos.</p>
   <ul class="people" id="rl"></ul>
   <div class="standing" id="top3"></div>
@@ -455,7 +483,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
   <div id="res" role="status"></div>
   <h1 class="q" style="font-size:clamp(1.2rem,5.4vw,1.65rem);margin:1.1rem 0">${esc(cur()[0])}</h1>
   ${padsReveal()}
-  <p class="muted">${room.qi+1>=T.length?'Espera los resultados.':'Espera la siguiente pregunta.'}</p>
+  <p class="muted">${room.qi+1>=total()?'Espera los resultados.':'Espera la siguiente pregunta.'}</p>
 </div>`,
 
 'p-final':()=>`<div class="wrap narrow stack" style="padding-top:1.8rem">
@@ -525,8 +553,8 @@ function openQuestion(qi){
   Object.assign(room,{qi,phase:'question',locked:false,deadline:now()+SECS*1000});
   answers={};push();
 }
-function start(){
-  room.rid++;room.marks={};openQuestion(0);
+function start(k){
+  room.set=k;room.rid++;room.marks={};openQuestion(0);
 }
 function autoReveal(){
   if(revealing||Date.now()<retryAt)return;
@@ -557,7 +585,7 @@ function toggle(id){
 }
 function next(){
   if(room.phase!=='reveal')return;
-  if(room.qi+1<T.length)openQuestion(room.qi+1);
+  if(room.qi+1<total())openQuestion(room.qi+1);
   else{room.phase='final';push()}
 }
 function backToLobby(){room.phase='lobby';room.locked=false;push()}
@@ -581,7 +609,7 @@ document.addEventListener('keydown',e=>{
 
 // ---------- acciones del jugador ----------
 async function answer(v){
-  if(room.locked||room.deadline-now()<=0)return;
+  if(room.locked)return; // sin mirar el reloj: si el botón sigue activo, el toque cuenta
   const k=qkey(),prev=picks[k];if(prev===v)return; // tocar la misma no le hace perder rapidez
   picks[k]=v;fillQuestion();
   try{await api('answer',{code:S.code,id:S.id,rid:room.rid,qi:room.qi,v})}
@@ -631,7 +659,7 @@ function bind(v){
     const url=location.origin+'/?sala='+S.code;$('#url').textContent=url.replace(/^https?:\/\//,'');
     try{const qr=qrcode(0,'M');qr.addData(url);qr.make();$('#qr').innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});$('#qr svg').setAttribute('aria-label','Código QR para entrar a la sala')}catch(e){}
     $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch(e){toast(url)}};
-    $('#sg').onclick=()=>{if(!players.length){toast('Esperen a que entre al menos un jugador.');return}start()};
+    document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{if(!players.length){toast('Esperen a que entre al menos un jugador.');return}start(b.dataset.set)});
     confirmBox('#lv','#lvq','#lvy','#lvn',reset);
     confirmBox('#cs','#csq','#csy','#csn',closeRoom);
   }
