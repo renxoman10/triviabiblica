@@ -177,6 +177,10 @@ html.host .count{font-size:1.7rem}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
+// Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
+// las páginas que quedaron abiertas con la versión anterior se recargan solas.
+const VER='4';
+
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
 const T=[
@@ -213,15 +217,22 @@ function saveHost(v){try{v?localStorage.setItem(HKEY,JSON.stringify(v)):localSto
 // solo toca el DOM si el contenido cambió: así no se pierde el foco en cada sondeo
 function setHTML(el,h){if(el&&el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
 function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
+// hay una versión nueva publicada: recarga (la partida sigue, porque está en el servidor)
+function refresh(){
+  let t=0;try{t=+sessionStorage.getItem('tb-recarga')||0}catch(e){}
+  if(Date.now()-t<10000)return; // evita recargar sin parar si la caché aún entrega la página vieja
+  try{sessionStorage.setItem('tb-recarga',Date.now())}catch(e){return}
+  location.reload();
+}
 async function api(a,body,params){
-  const u='/api/room?a='+a+(params?'&'+new URLSearchParams(params):'');
+  const u='/api/room?ver='+VER+'&a='+a+(params?'&'+new URLSearchParams(params):'');
   let r;
   try{r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})}
   catch(e){const er=new Error('Sin conexión. Revisa el internet e intenta de nuevo.');er.status=0;throw er}
   const j=await r.json().catch(()=>({}));
   if(!r.ok){
     const e=new Error(r.status>=500?'El servidor tuvo un problema. Intenta de nuevo en un momento.':(j.error||'Algo salió mal. Intenta de nuevo.'));
-    e.status=r.status;e.code=j.code;throw e;
+    e.status=r.status;e.code=j.code;if(e.code==='version')refresh();throw e;
   }
   return j;
 }

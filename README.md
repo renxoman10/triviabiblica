@@ -12,6 +12,8 @@ El proyecto `trivia-biblica` usa la misma base de datos Upstash for Redis que "N
 
 Subir cambios a GitHub no publica nada: hay que ejecutar el comando.
 
+Si cambias preguntas, puntaje o API, sube el número `VER` en `index.html` y en `api/room.js` (deben ser iguales). Así las páginas que quedaron abiertas se recargan solas.
+
 ## Probar en local
 
 `npx vercel dev` (usa memoria si no hay base de datos).

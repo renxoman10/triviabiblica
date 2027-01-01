@@ -4,6 +4,7 @@ const DB_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const DB_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24; // las salas duran 24 horas
 const MAX_PLAYERS = 100;
+const VER = '4'; // igual que en index.html
 const mem = globalThis.__salasTB || (globalThis.__salasTB = new Map());
 
 // prefijo propio: permite compartir la base de datos con otros juegos
@@ -63,6 +64,10 @@ export default async function handler(req, res) {
     const u = new URL(req.url, 'http://local');
     const a = u.searchParams.get('a');
     const b = req.method === 'POST' ? await readBody(req) : {};
+
+    // una página vieja calcularía mal los puntos o mostraría otras preguntas
+    if (a !== 'close' && u.searchParams.get('ver') !== VER)
+      return send(res, 409, { code: 'version', error: 'Hay una versión nueva del juego. Recarga esta página.' });
 
     if (a === 'create') {
       let code = '';
