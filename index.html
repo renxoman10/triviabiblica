@@ -186,61 +186,61 @@ html.host .flag{height:12rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='10';
+const VER='11';
 
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil.
 // Base: Reina Valera 1960.
 const BIBLIA=[
-["¿Qué rey mandó matar a los niños de Belén?",["César Augusto","Herodes","Nabucodonosor","Agripa"],1,"Mateo 2:16"],
-["¿Quién guio a Israel a la tierra prometida después de Moisés?",["Josué","Caleb","Aarón","Gedeón"],0,"Josué 1:1-2"],
-["¿Quién se sentó a los pies de Jesús mientras Marta se afanaba?",["Juana","Salomé","Susana","María"],3,"Lucas 10:39-40"],
-["¿Qué fariseo visitó a Jesús de noche?",["Gamaliel","José de Arimatea","Nicodemo","Simón"],2,"Juan 3:1-2"],
-["¿Qué hijo de David quedó colgado de una encina?",["Adonías","Absalón","Amnón","Salomón"],1,"2 Samuel 18:9"],
-["¿Qué rey fue echado de entre los hombres y comió hierba como los bueyes?",["Nabucodonosor","Belsasar","Saúl","Senaquerib"],0,"Daniel 4:33"],
-["¿En qué isla se salvó Pablo de un naufragio camino a Roma?",["Creta","Chipre","Patmos","Malta"],3,"Hechos 28:1"],
-["¿Cómo se llamaba la esposa de Nabal?",["Mical","Ahinoam","Abigail","Rizpa"],2,"1 Samuel 25:3"],
-["¿A quién llenó Dios de su Espíritu para hacer las obras del tabernáculo?",["Nadab","Bezaleel","Itamar","Eleazar"],1,"Éxodo 31:2-5"],
-["¿Qué platero provocó un alboroto contra Pablo en Éfeso?",["Demetrio","Trófimo","Himeneo","Aristarco"],0,"Hechos 19:24-29"]
+["¿En qué lugar oró Jesús la noche en que lo arrestaron?",["Betania","Getsemaní","Gólgota","Betesda"],1,"Mateo 26:36"],
+["¿En qué ciudad confundió Dios el lenguaje de los hombres?",["Babel","Nínive","Sodoma","Ur"],0,"Génesis 11:9"],
+["¿Cómo se llamaba el padre de David?",["Obed","Booz","Cis","Isaí"],3,"Rut 4:22"],
+["¿Quién pidió a Pilato el cuerpo de Jesús?",["Nicodemo","Simón de Cirene","José de Arimatea","Juan"],2,"Mateo 27:57-58"],
+["¿Qué centurión de Cesarea mandó llamar a Pedro?",["Julio","Cornelio","Publio","Claudio Lisias"],1,"Hechos 10:1-5"],
+["¿Qué rey consultó a una adivina en Endor?",["Saúl","Acab","Manasés","Ocozías"],0,"1 Samuel 28:7-8"],
+["¿Qué nombre le puso Jacob al lugar donde soñó con una escalera?",["Peniel","Siquem","Hebrón","Bet-el"],3,"Génesis 28:12-19"],
+["¿A qué compañero de Daniel llamaron Abed-nego?",["Ananías","Misael","Azarías","Joacim"],2,"Daniel 1:7"],
+["¿A qué iglesia le dijo el Señor que era tibia?",["Sardis","Laodicea","Pérgamo","Esmirna"],1,"Apocalipsis 3:14-16"],
+["¿Qué consejero de Absalón se ahorcó al ver que no siguieron su consejo?",["Ahitofel","Husai","Joab","Simei"],0,"2 Samuel 17:23"]
 ];
 // Historia del Perú. El último dato se muestra al revelar.
 const PERU=[
-["¿Quién proclamó la independencia del Perú el 28 de julio de 1821?",["Simón Bolívar","Antonio José de Sucre","José de San Martín","Bernardo O’Higgins"],2,"En la Plaza Mayor de Lima"],
-["¿Qué conquistador fundó Lima en 1535?",["Francisco Pizarro","Diego de Almagro","Hernando de Soto","Pedro de Valdivia"],0,"18 de enero de 1535, con el nombre de Ciudad de los Reyes"],
-["¿Cómo se llamaban los mensajeros del Imperio inca?",["Mitimaes","Yanaconas","Curacas","Chasquis"],3,"Corrían por relevos en los caminos incas"],
-["¿Qué cultura es famosa por sus mantos funerarios y trepanaciones?",["Chimú","Paracas","Moche","Chavín"],1,"Julio C. Tello estudió sus cementerios en la década de 1920"],
-["¿Quién escribió los “Comentarios reales de los incas”?",["Guamán Poma de Ayala","Pedro Cieza de León","Inca Garcilaso de la Vega","Juan de Betanzos"],2,"Se publicaron en Lisboa en 1609"],
-["¿Quién fundó el APRA?",["Víctor Raúl Haya de la Torre","José Carlos Mariátegui","Manuel González Prada","Luis Alberto Sánchez"],0,"En México, en 1924"],
-["¿Qué presidente fue asesinado en 1933?",["Augusto B. Leguía","Óscar R. Benavides","Guillermo Billinghurst","Luis M. Sánchez Cerro"],3,"30 de abril de 1933, en Lima"],
-["¿Qué combate enfrentó al Perú con la escuadra española el 2 de mayo de 1866?",["Abtao","Callao","Angamos","Iquique"],1,"En él murió José Gálvez"],
-["¿Qué virrey cayó prisionero en la batalla de Ayacucho?",["Joaquín de la Pezuela","José Fernando de Abascal","José de la Serna","Francisco de Toledo"],2,"9 de diciembre de 1824"],
-["¿En qué batalla de 1839 fue derrotada la Confederación Perú-Boliviana?",["Yungay","Ingavi","Socabaya","Uchumayo"],0,"20 de enero de 1839, en Áncash"]
+["¿De qué lago salieron Manco Cápac y Mama Ocllo, según la leyenda?",["Junín","Parinacochas","Titicaca","Umayo"],2,"La leyenda la cuenta el Inca Garcilaso de la Vega"],
+["¿En qué sitio inca de enormes piedras, junto al Cusco, se escenifica el Inti Raymi?",["Sacsayhuamán","Ollantaytambo","Písac","Choquequirao"],0,"Se celebra cada 24 de junio"],
+["¿Qué cultura construyó Kuélap?",["Wari","Cajamarca","Chimú","Chachapoyas"],3,"Está en la región Amazonas"],
+["¿Qué socio de Pizarro fue ejecutado en el Cusco en 1538?",["Hernando de Luque","Diego de Almagro","Hernando de Soto","Sebastián de Benalcázar"],1,"Tras perder la batalla de Las Salinas"],
+["¿Quién fue la esposa de Túpac Amaru II y figura clave de su rebelión?",["María Parado de Bellido","Tomasa Tito Condemayta","Micaela Bastidas","Francisca Zubiaga"],2,"Murió ejecutada en el Cusco en 1781"],
+["¿Quién compuso la música del Himno Nacional del Perú?",["José Bernardo Alcedo","José de la Torre Ugarte","Daniel Alomía Robles","Felipe Pinglo Alva"],0,"La letra es de José de la Torre Ugarte"],
+["¿Quién fue el primer presidente civil elegido, en 1872?",["José Balta","Ramón Castilla","Nicolás de Piérola","Manuel Pardo"],3,"Fundó el Partido Civil"],
+["¿Qué arqueólogo nacido en Huarochirí es llamado padre de la arqueología peruana?",["Rafael Larco Hoyle","Julio C. Tello","Luis E. Valcárcel","Federico Kauffmann Doig"],1,"Investigó las culturas Chavín y Paracas"],
+["¿Quién era presidente cuando empezó la guerra con Chile, en 1879?",["Nicolás de Piérola","Miguel Iglesias","Mariano Ignacio Prado","Francisco García Calderón"],2,"Dejó el país en diciembre de 1879"],
+["¿Qué presidente murió en la batalla de Ingavi, en 1841?",["Agustín Gamarra","José de La Mar","Luis José de Orbegoso","Felipe Santiago Salaverry"],0,"18 de noviembre de 1841, en Bolivia"]
 ];
 const COMUN=[
-["¿Cuál es el océano más grande del mundo?",["Pacífico","Atlántico","Índico","Ártico"],0,"Cubre cerca de un tercio del planeta"],
-["¿Cuántos jugadores tiene en la cancha un equipo de voleibol?",["4","5","6","7"],2,"En el voleibol de playa son solo 2"],
-["¿Quién pintó la bóveda de la Capilla Sixtina?",["Leonardo da Vinci","Miguel Ángel","Rafael","Botticelli"],1,"La pintó entre 1508 y 1512"],
-["¿Cuál es la capital de Canadá?",["Toronto","Montreal","Vancouver","Ottawa"],3,"Toronto es la ciudad más poblada, pero no la capital"],
-["¿En qué año cayó el Muro de Berlín?",["1989","1991","1985","1979"],0,"9 de noviembre de 1989"],
-["¿Qué metal es líquido a temperatura ambiente?",["Plomo","Mercurio","Estaño","Aluminio"],1,"Se congela cerca de los 39 °C bajo cero"],
-["¿Quién compuso “Las cuatro estaciones”?",["Mozart","Bach","Beethoven","Vivaldi"],3,"Se publicaron en 1725"],
-["¿Cuál es el río más largo de Europa?",["Danubio","Rin","Volga","Támesis"],2,"Recorre unos 3.500 km por Rusia"],
-["¿Cuál es el elemento más abundante del universo?",["Hidrógeno","Oxígeno","Carbono","Helio"],0,"Es cerca del 75 % de la materia común"],
-["¿Cuál es el país independiente más pequeño de América del Sur?",["Uruguay","Surinam","Ecuador","Guyana"],1,"Su capital es Paramaribo"]
+["¿Qué planeta es conocido como el planeta rojo?",["Venus","Marte","Mercurio","Júpiter"],1,"Su color viene del óxido de hierro"],
+["¿Cuál es el animal terrestre más rápido?",["El león","El antílope","El caballo","El guepardo"],3,"Alcanza alrededor de 100 km/h en carreras cortas"],
+["¿A quién se atribuye “La Odisea”?",["Homero","Virgilio","Sófocles","Platón"],0,"También se le atribuye “La Ilíada”"],
+["¿Cuántos corazones tiene un pulpo?",["1","2","3","8"],2,"Dos llevan sangre a las branquias y uno al resto del cuerpo"],
+["¿Qué país le regaló la Estatua de la Libertad a Estados Unidos?",["Francia","Reino Unido","Italia","España"],0,"Se inauguró en Nueva York en 1886"],
+["¿Cuál es el órgano más grande del cuerpo humano?",["El hígado","Los pulmones","El cerebro","La piel"],3,"En un adulto mide cerca de 2 metros cuadrados"],
+["¿Quién descubrió la penicilina?",["Louis Pasteur","Robert Koch","Alexander Fleming","Jonas Salk"],2,"En 1928"],
+["¿Cuál es la capital de Nueva Zelanda?",["Auckland","Wellington","Christchurch","Hamilton"],1,"Auckland es la ciudad más poblada, pero no la capital"],
+["¿Qué temperatura es igual en grados Celsius y Fahrenheit?",["0","−20","−32","−40"],3,"−40 °C equivale exactamente a −40 °F"],
+["¿Cuál es el símbolo químico del wolframio o tungsteno?",["W","Tu","Tg","Wo"],0,"Es el metal con el punto de fusión más alto"]
 ];
 // El quinto dato es la imagen: flags/<código>.svg
 const BP="¿De qué país es esta bandera?";
 const BANDERAS=[
-[BP,["Jamaica","Sudáfrica","Bahamas","Guyana"],0,"Jamaica. Capital: Kingston","jm"],
-[BP,["Islandia","Dinamarca","Noruega","Finlandia"],2,"Noruega. Capital: Oslo","no"],
-[BP,["Túnez","Marruecos","Argelia","Vietnam"],1,"Marruecos. Capital: Rabat","ma"],
-[BP,["Serbia","Eslovaquia","Países Bajos","Croacia"],3,"Croacia. Capital: Zagreb","hr"],
-[BP,["Líbano","Siria","Chipre","Jordania"],0,"Líbano. El árbol es un cedro","lb"],
-[BP,["Laos","Tailandia","Camboya","Myanmar"],2,"Camboya. Muestra el templo de Angkor Wat","kh"],
-[BP,["Lituania","Estonia","Finlandia","Bielorrusia"],1,"Estonia. Capital: Tallin","ee"],
-[BP,["Camerún","Senegal","Bolivia","Ghana"],3,"Ghana. Capital: Acra","gh"],
-[BP,["Bután","Mongolia","Sri Lanka","Nepal"],0,"Bután. Lleva un dragón blanco","bt"],
-[BP,["Angola","Mozambique","Zimbabue","Zambia"],1,"Mozambique. Lleva un fusil, una azada y un libro","mz"]
+[BP,["Japón","Corea del Sur","Taiwán","Mongolia"],1,"Corea del Sur. Capital: Seúl","kr"],
+[BP,["Noruega","Dinamarca","Finlandia","Islandia"],3,"Islandia. Capital: Reikiavik","is"],
+[BP,["Cuba","Puerto Rico","Filipinas","Chile"],0,"Cuba. La de Puerto Rico tiene los colores invertidos","cu"],
+[BP,["Siria","Irak","Egipto","Yemen"],2,"Egipto. En el centro lleva el águila de Saladino","eg"],
+[BP,["Tailandia","Costa Rica","Camboya","Laos"],0,"Tailandia. Capital: Bangkok","th"],
+[BP,["Argelia","Mauritania","Arabia Saudita","Pakistán"],3,"Pakistán. Capital: Islamabad","pk"],
+[BP,["Inglaterra","Malta","Georgia","Armenia"],2,"Georgia. Capital: Tiflis","ge"],
+[BP,["Ghana","Etiopía","Guinea","Bolivia"],1,"Etiopía. Capital: Adís Abeba","et"],
+[BP,["Kirguistán","Uzbekistán","Mongolia","Kazajistán"],3,"Kazajistán. Un sol y un águila esteparia","kz"],
+[BP,["Seychelles","Mauricio","Comoras","Madagascar"],0,"Seychelles. Son islas del océano Índico","sc"]
 ];
 const SETS={
   biblia:{name:'Trivia Bíblica',q:BIBLIA,src:' (RVR1960)'},
