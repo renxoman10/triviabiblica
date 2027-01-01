@@ -179,7 +179,7 @@ html.host .count{font-size:1.7rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='5';
+const VER='6';
 
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
@@ -284,6 +284,7 @@ async function poll(){
     if(S.id&&!me()){delete S.id;save()}
     if(fails>2)toast('Conectado de nuevo');
     fails=0;draw();
+    if(S.hk&&dirty&&!sending)pushRoom().catch(()=>{});
   }catch(e){
     if(S.code!==code)return;
     if(e.status===400||e.status===404||e.status===410){toast(e.status===404?'Esa sala ya no existe.':e.message);if(S.hk)saveHost(null);reset();return}
@@ -293,7 +294,17 @@ async function poll(){
   pollT=setTimeout(poll,document.hidden?4000:(S.hk?1000:1300));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-const pushRoom=()=>api('host',{code:S.code,hk:S.hk,room});
+// Un envío a la vez y siempre con el estado más reciente: si "revelar" y "siguiente" viajaran juntos
+// podrían llegar cruzados y dejar los celulares en la pregunta anterior.
+let sending=null, dirty=false;
+function pushRoom(){
+  dirty=true;
+  return sending||=(async()=>{
+    try{while(dirty&&room&&S.hk){dirty=false;await api('host',{code:S.code,hk:S.hk,room})}}
+    catch(e){dirty=true;throw e} // poll() lo reintenta
+    finally{sending=null}
+  })();
+}
 async function push(){
   draw();
   try{await pushRoom()}catch(e){toast(e.message)}
@@ -578,7 +589,7 @@ async function answer(v){
 }
 
 // ---------- eventos ----------
-function reset(){clearTimeout(pollT);S={};save();room=null;players=[];answers={};picks={};history.replaceState(null,'','/');draw()}
+function reset(){clearTimeout(pollT);dirty=false;S={};save();room=null;players=[];answers={};picks={};history.replaceState(null,'','/');draw()}
 // botón que abre una confirmación: q = caja, yes/no = sus botones
 function confirmBox(open,box,yes,no,act){
   $(open).onclick=()=>{document.querySelectorAll('.confirm').forEach(x=>x.hidden=true);$(box).hidden=false;$(yes).focus()};
