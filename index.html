@@ -179,26 +179,26 @@ html.host .count{font-size:1.7rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='6';
+const VER='7';
 
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
 const T=[
-["¿Camino a qué ciudad se le apareció Jesús a Saulo?",["Antioquía","Damasco","Jerusalén","Roma"],1,"Hechos 9:3-5"],
-["¿Qué mujer escondió a los dos espías en Jericó?",["Rahab","Abigail","Dalila","Noemí"],0,"Josué 2:1-4"],
-["¿A quién obligaron a llevar la cruz de Jesús?",["José de Arimatea","Nicodemo","Barrabás","Simón de Cirene"],3,"Mateo 27:32"],
-["¿Cuántos años tenía Jesús cuando lo hallaron en el templo entre los doctores de la ley?",["7","10","12","15"],2,"Lucas 2:42-46"],
-["¿Con cuántos hombres venció Gedeón a los madianitas?",["300","1.000","10.000","32.000"],0,"Jueces 7:7"],
-["¿Qué profeta reprendió a David por su pecado con Betsabé?",["Samuel","Gad","Natán","Eliseo"],2,"2 Samuel 12:7-9"],
-["¿Qué general sirio se sanó de lepra al zambullirse en el Jordán?",["Sísara","Naamán","Joab","Abner"],1,"2 Reyes 5:1, 14"],
-["¿Qué rey vio una mano que escribía en la pared?",["Nabucodonosor","Darío","Ciro","Belsasar"],3,"Daniel 5:1, 5"],
-["¿Qué mujer de Tiatira vendía púrpura?",["Priscila","Dorcas","Febe","Lidia"],3,"Hechos 16:14"],
-["¿Quién mató a Sísara con una estaca de la tienda?",["Débora","Jael","Atalía","Mical"],1,"Jueces 4:21"],
-["¿A qué rey le añadió Dios quince años de vida?",["Ezequías","Josafat","Asa","Acab"],0,"2 Reyes 20:5-6; Isaías 38:5"],
-["¿Qué profeta se casó con Gomer?",["Amós","Joel","Oseas","Miqueas"],2,"Oseas 1:2-3"],
-["¿Quién fue el padre de Matusalén?",["Lamec","Set","Jared","Enoc"],3,"Génesis 5:21"],
-["¿Qué rey de Judá comenzó a reinar a los siete años?",["Joás","Josías","Manasés","Uzías"],0,"2 Reyes 11:21"],
-["¿Cómo se llamaba la abuela de Timoteo?",["Eunice","Loida","Claudia","Evodia"],1,"2 Timoteo 1:5"]
+["¿En cuántos días hizo Dios los cielos y la tierra?",["3","6","10","40"],1,"Éxodo 20:11"],
+["¿Cómo se llamaba la madre de Jesús?",["Marta","Elisabet","María","Ana"],2,"Lucas 1:30-31"],
+["¿A quién le dio Dios las tablas de la ley en el monte Sinaí?",["Moisés","Josué","Abraham","Samuel"],0,"Éxodo 31:18"],
+["¿Con qué alimentó Jesús a cinco mil hombres?",["Siete panes y tres peces","Doce panes y un pez","Dos panes y cinco peces","Cinco panes y dos peces"],3,"Mateo 14:17-21"],
+["¿Quién entregó a Jesús por treinta piezas de plata?",["Judas Iscariote","Pedro","Tomás","Pilato"],0,"Mateo 26:14-15"],
+["¿Qué mujer entregó a Sansón a los filisteos?",["Jezabel","Dalila","Rahab","Mical"],1,"Jueces 16:18-19"],
+["¿Qué hijo tuvieron Abraham y Sara en su vejez?",["Ismael","Jacob","Esaú","Isaac"],3,"Génesis 21:2-3"],
+["¿Quién fue el primer rey de Israel?",["David","Salomón","Saúl","Samuel"],2,"1 Samuel 10:21-24"],
+["¿Qué animal le habló a Balaam?",["Un asna","Un cordero","Un camello","Un león"],0,"Números 22:28"],
+["¿A qué árbol se subió Zaqueo para ver a Jesús?",["Una higuera","Un olivo","Una palmera","Un sicómoro"],3,"Lucas 19:4"],
+["¿Qué aves le llevaban pan y carne a Elías?",["Palomas","Cuervos","Águilas","Codornices"],1,"1 Reyes 17:6"],
+["¿Quién estaba preso con Pablo cuando un terremoto abrió las puertas de la cárcel?",["Bernabé","Timoteo","Silas","Lucas"],2,"Hechos 16:25-26"],
+["¿Quién murió apedreado mientras oraba por los que lo mataban?",["Esteban","Jacobo","Felipe","Juan el Bautista"],0,"Hechos 7:59-60"],
+["¿Quién dirigió la reconstrucción del muro de Jerusalén?",["Esdras","Zorobabel","Hageo","Nehemías"],3,"Nehemías 2:17; 6:15"],
+["¿A qué ciudad quiso huir Jonás en lugar de ir a Nínive?",["Jope","Tarsis","Sidón","Damasco"],1,"Jonás 1:3"]
 ];
 // puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
 const MAXP=100, STEP=3, MINP=65;
