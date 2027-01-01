@@ -1,6 +1,6 @@
 # Trivia Bíblica
 
-Trivia de 15 preguntas para jugar en grupo de manera individual: cada persona entra con un link o código desde su celular y el anfitrión controla el juego desde una laptop o TV.
+Trivia con cuatro temas (Biblia, historia del Perú, conocimiento común y banderas), de 10 preguntas cada uno, para jugar en grupo de manera individual: cada persona entra con un link o código desde su celular y el anfitrión controla el juego desde una laptop o TV.
 
 Es una app independiente de "Noche de parejas": tiene su propia API y se publica como un proyecto aparte.
 
@@ -24,4 +24,6 @@ El primero en acertar gana 100 puntos y cada siguiente 3 menos, hasta un mínimo
 
 ## Cambiar las preguntas
 
-Están en las listas `BIBLIA` y `PERU` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita o dato. El anfitrión elige cuál jugar en la sala. Salen en ese orden.
+Están en las listas `BIBLIA`, `PERU`, `COMUN` y `BANDERAS` de `index.html`: pregunta, cuatro opciones, posición de la correcta (0 a 3) y cita o dato. El anfitrión elige cuál jugar en la sala. Salen en ese orden.
+
+Las banderas están en `flags/` y vienen de [flag-icons](https://github.com/lipis/flag-icons) (licencia MIT).

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1433">
 <title>Trivia Bíblica</title>
-<meta name="description" content="Trivia bíblica de 15 preguntas para jugar en grupo desde el celular.">
+<meta name="description" content="Trivia bíblica, de historia del Perú, conocimiento común y banderas para jugar en grupo desde el celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
@@ -35,7 +35,8 @@ button:active{transform:scale(.97)}
 button.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 button.ghost{background:transparent;color:var(--soft);min-height:2.6rem;padding:0 .7rem;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
 @media(hover:hover){
-  button:hover:not(:disabled){background-color:#fff}
+  button:where(:not(.pad,.mk)):hover:not(:disabled){background-color:#fff}
+  .pad:not(.off):hover:not(:disabled),.mk:hover{filter:brightness(1.12)}
   button.sec:hover:not(:disabled),button.ghost:hover:not(:disabled){background-color:rgba(255,247,238,.08)}
 }
 button:disabled{opacity:.45;cursor:default;transform:none}
@@ -169,8 +170,12 @@ html.host .count{font-size:1.7rem}
 .board li.me{outline:.2rem solid var(--ink);outline-offset:-.2rem}
 .start{width:100%;min-height:4.6rem;font:600 1.6rem Fredoka,sans-serif;background:var(--c)}
 .start.peru{background:#b3202c;color:var(--ink)}
+.start.comun{background:var(--b);color:var(--ink)}
+.start.banderas{background:#2a5db0;color:var(--ink)}
+.flag{display:block;height:8.5rem;max-width:100%;aspect-ratio:4/3;margin:0 0 1.1rem;border-radius:.4rem}
+html.host .flag{height:12rem}
 .starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem}
-@media(hover:hover){.start:hover:not(:disabled){background-color:#ffd866}.start.peru:hover:not(:disabled){background-color:#9c1a25}}
+@media(hover:hover){.start:hover:not(:disabled){background-color:#ffd866}.start.peru:hover:not(:disabled){background-color:#9c1a25}.start.comun:hover:not(:disabled){background-color:#0f6258}.start.banderas:hover:not(:disabled){background-color:#234f97}}
 </style>
 </head>
 <body>
@@ -181,50 +186,70 @@ html.host .count{font-size:1.7rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='8';
+const VER='9';
 
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil.
 // Base: Reina Valera 1960.
 const BIBLIA=[
-["¿En cuántos días hizo Dios los cielos y la tierra?",["3","6","10","40"],1,"Éxodo 20:11"],
-["¿Cómo se llamaba la madre de Jesús?",["Marta","Elisabet","María","Ana"],2,"Lucas 1:30-31"],
-["¿A quién le dio Dios las tablas de la ley en el monte Sinaí?",["Moisés","Josué","Abraham","Samuel"],0,"Éxodo 31:18"],
-["¿Con qué alimentó Jesús a cinco mil hombres?",["Siete panes y tres peces","Doce panes y un pez","Dos panes y cinco peces","Cinco panes y dos peces"],3,"Mateo 14:17-21"],
-["¿Quién entregó a Jesús por treinta piezas de plata?",["Judas Iscariote","Pedro","Tomás","Pilato"],0,"Mateo 26:14-15"],
-["¿Qué mujer entregó a Sansón a los filisteos?",["Jezabel","Dalila","Rahab","Mical"],1,"Jueces 16:18-19"],
-["¿Qué hijo tuvieron Abraham y Sara en su vejez?",["Ismael","Jacob","Esaú","Isaac"],3,"Génesis 21:2-3"],
-["¿Quién fue el primer rey de Israel?",["David","Salomón","Saúl","Samuel"],2,"1 Samuel 10:21-24"],
-["¿Qué animal le habló a Balaam?",["Un asna","Un cordero","Un camello","Un león"],0,"Números 22:28"],
-["¿A qué árbol se subió Zaqueo para ver a Jesús?",["Una higuera","Un olivo","Una palmera","Un sicómoro"],3,"Lucas 19:4"],
-["¿Qué aves le llevaban pan y carne a Elías?",["Palomas","Cuervos","Águilas","Codornices"],1,"1 Reyes 17:6"],
-["¿Quién estaba preso con Pablo cuando un terremoto abrió las puertas de la cárcel?",["Bernabé","Timoteo","Silas","Lucas"],2,"Hechos 16:25-26"],
-["¿Quién murió apedreado mientras oraba por los que lo mataban?",["Esteban","Jacobo","Felipe","Juan el Bautista"],0,"Hechos 7:59-60"],
-["¿Quién dirigió la reconstrucción del muro de Jerusalén?",["Esdras","Zorobabel","Hageo","Nehemías"],3,"Nehemías 2:17; 6:15"],
-["¿A qué ciudad quiso huir Jonás en lugar de ir a Nínive?",["Jope","Tarsis","Sidón","Damasco"],1,"Jonás 1:3"]
+["¿Quién ungió a David como rey cuando era joven?",["Natán","Samuel","Elí","Saúl"],1,"1 Samuel 16:13"],
+["¿Quién vendió su primogenitura por un guisado de lentejas?",["Esaú","Rubén","Ismael","Caín"],0,"Génesis 25:33-34"],
+["¿Qué profetisa gobernaba a Israel en tiempo de los jueces?",["Hulda","Miriam","Ana","Débora"],3,"Jueces 4:4"],
+["¿En qué monte se enfrentó Elías a los profetas de Baal?",["Horeb","Sinaí","Carmelo","Moriah"],2,"1 Reyes 18:19-20"],
+["¿En qué ciudad se llamó cristianos a los discípulos por primera vez?",["Jerusalén","Antioquía","Corinto","Éfeso"],1,"Hechos 11:26"],
+["¿Quién bautizó al eunuco etíope?",["Felipe","Pedro","Pablo","Ananías"],0,"Hechos 8:27-38"],
+["¿Qué profeta tuvo la visión de un valle de huesos secos?",["Isaías","Jeremías","Ezequiel","Zacarías"],2,"Ezequiel 37:1-3"],
+["¿Cómo se llamaba el suegro de Moisés?",["Labán","Coré","Hur","Jetro"],3,"Éxodo 18:1"],
+["¿A qué siervo de Eliseo se le pegó la lepra de Naamán?",["Baruc","Giezi","Abdías","Ziba"],1,"2 Reyes 5:25-27"],
+["¿Qué gobernador se espantó al oír a Pablo hablar del juicio venidero?",["Festo","Pilato","Félix","Galión"],2,"Hechos 24:25"]
 ];
-// Historia del Perú: empieza en nivel medio. El último dato se muestra al revelar.
+// Historia del Perú. El último dato se muestra al revelar.
 const PERU=[
-["¿En qué ciudad capturaron los españoles a Atahualpa en 1532?",["Cusco","Cajamarca","Jauja","Tumbes"],1,"Francisco Pizarro lo capturó el 16 de noviembre de 1532"],
-["¿En qué combate murió Miguel Grau?",["Iquique","Arica","Angamos","Punta Gruesa"],2,"8 de octubre de 1879, a bordo del Huáscar"],
-["¿Qué cultura construyó la ciudad de barro de Chan Chan?",["Chimú","Nasca","Paracas","Wari"],0,"Está cerca de Trujillo, en La Libertad"],
-["¿Qué batalla de diciembre de 1824 selló la independencia del Perú?",["Junín","Zepita","Pichincha","Ayacucho"],3,"9 de diciembre de 1824, con Antonio José de Sucre al mando"],
-["¿Qué inca venció a los chancas e inició la gran expansión del Tahuantinsuyo?",["Pachacútec","Huáscar","Manco Cápac","Sinchi Roca"],0,"Gobernó en el siglo XV"],
-["¿Quién encabezó la gran rebelión de 1780 en el Cusco?",["Mateo Pumacahua","Túpac Amaru II","Juan Santos Atahualpa","Manco Inca"],1,"José Gabriel Condorcanqui, cacique de Tungasuca"],
-["¿Quién prometió pelear en Arica “hasta quemar el último cartucho”?",["Andrés A. Cáceres","Alfonso Ugarte","Leoncio Prado","Francisco Bolognesi"],3,"Batalla de Arica, 7 de junio de 1880"],
-["¿Qué gobernante decretó la abolición de la esclavitud en 1854?",["Agustín Gamarra","José Balta","Ramón Castilla","Manuel Pardo"],2,"Lo decretó en Huancayo, en diciembre de 1854"],
-["¿Qué gobernante inició la reforma agraria de 1969?",["Juan Velasco Alvarado","Fernando Belaunde","Manuel Prado","Francisco Morales Bermúdez"],0,"Decreto Ley 17716, del 24 de junio de 1969"],
-["¿Qué arqueólogo dirigió el hallazgo del Señor de Sipán en 1987?",["Julio C. Tello","Federico Kauffmann Doig","Luis G. Lumbreras","Walter Alva"],3,"En Huaca Rajada, Lambayeque"],
-["¿Qué tratado de 1883 puso fin a la guerra entre Perú y Chile?",["Tratado de Lima","Tratado de Ancón","Tratado de Salomón-Lozano","Protocolo de Río"],1,"Firmado el 20 de octubre de 1883"],
-["¿En qué valle se encuentra la ciudad sagrada de Caral?",["Chicama","Rímac","Supe","Virú"],2,"En la provincia de Barranca, al norte de Lima"],
-["¿Quién fue el primer virrey del Perú?",["Francisco de Toledo","Blasco Núñez Vela","Antonio de Mendoza","Andrés Hurtado de Mendoza"],1,"Llegó en 1544 a aplicar las Leyes Nuevas"],
-["¿Quién fue el primero en llevar el título de presidente del Perú?",["José de La Mar","José Bernardo de Tagle","José de la Riva Agüero","Francisco Xavier de Luna Pizarro"],2,"El Congreso lo nombró en febrero de 1823"],
-["¿En el gobierno de quién se aprobó el voto femenino, en 1955?",["Manuel A. Odría","José Luis Bustamante y Rivero","Manuel Prado","Óscar R. Benavides"],0,"Ley 12391, de septiembre de 1955"]
+["¿Qué cultura trazó las grandes líneas y figuras en el desierto de Ica?",["Chimú","Moche","Nasca","Chavín"],2,"Patrimonio Mundial de la Unesco desde 1994"],
+["¿Con qué hermano disputó Atahualpa el trono inca?",["Huáscar","Manco Inca","Túpac Yupanqui","Huiracocha"],0,"Los dos eran hijos de Huayna Cápac"],
+["¿Qué explorador dio a conocer Machu Picchu al mundo en 1911?",["Alexander von Humboldt","Antonio Raimondi","Max Uhle","Hiram Bingham"],3,"Llegó el 24 de julio de 1911"],
+["¿Qué producto enriqueció al Estado peruano a mediados del siglo XIX?",["El caucho","El guano","El petróleo","El algodón"],1,"Se extraía de las islas del litoral como fertilizante"],
+["¿Qué peruano fue secretario general de la ONU?",["Javier Pérez de Cuéllar","Víctor Andrés Belaunde","Raúl Porras Barrenechea","Mario Vargas Llosa"],0,"De 1982 a 1991"],
+["¿Qué aviador se inmoló en Quebrada Seca en 1941?",["Jorge Chávez","Juan Bielovucic","José Abelardo Quiñones","Carlos Martínez de Pinillos"],2,"23 de julio de 1941, en la guerra con Ecuador"],
+["¿Quién dirigió la Campaña de la Breña contra la ocupación chilena?",["Nicolás de Piérola","Andrés A. Cáceres","Miguel Iglesias","Mariano Ignacio Prado"],1,"Lo llamaban el Brujo de los Andes"],
+["¿A qué presidente corresponde el Oncenio?",["José Pardo","Guillermo Billinghurst","Óscar R. Benavides","Augusto B. Leguía"],3,"Gobernó de 1919 a 1930"],
+["¿En qué departamento está Chavín de Huántar?",["Áncash","Huánuco","Cajamarca","La Libertad"],0,"En la provincia de Huari"],
+["¿Quién fue el último inca de Vilcabamba, ejecutado en 1572?",["Sayri Túpac","Titu Cusi Yupanqui","Túpac Amaru I","Manco Inca"],2,"Ejecutado en el Cusco por orden del virrey Toledo"]
+];
+const COMUN=[
+["¿Cuál es el planeta más grande del sistema solar?",["Saturno","Júpiter","Neptuno","Urano"],1,"En su interior cabrían más de 1.000 Tierras"],
+["¿En qué año llegó el ser humano a la Luna?",["1959","1965","1972","1969"],3,"Apolo 11, el 20 de julio de 1969"],
+["¿Quién pintó “La noche estrellada”?",["Vincent van Gogh","Claude Monet","Pablo Picasso","Salvador Dalí"],0,"La pintó en 1889"],
+["¿Cuál es la capital de Australia?",["Sídney","Melbourne","Canberra","Perth"],2,"Sídney es la ciudad más poblada, pero no la capital"],
+["¿Cuántos huesos tiene normalmente un adulto?",["186","206","226","306"],1,"Al nacer tenemos más, y varios se unen al crecer"],
+["¿Qué órgano produce la insulina?",["El hígado","El riñón","El bazo","El páncreas"],3,"La insulina regula el azúcar en la sangre"],
+["¿Cuál es el símbolo químico del potasio?",["P","Po","K","Pt"],2,"Viene de kalium, su nombre en latín"],
+["¿Quién escribió “Crimen y castigo”?",["Fiódor Dostoyevski","León Tolstói","Antón Chéjov","Nikolái Gógol"],0,"Se publicó en 1866"],
+["¿Cuál es el hueso más pequeño del cuerpo humano?",["El martillo","El yunque","El estribo","La rótula"],2,"Está en el oído medio y mide unos 3 milímetros"],
+["¿Cuál es el país más extenso de África?",["Sudán","Argelia","Libia","Rep. Dem. del Congo"],1,"Lo es desde que Sudán se dividió en 2011"]
+];
+// El quinto dato es la imagen: flags/<código>.svg
+const BP="¿De qué país es esta bandera?";
+const BANDERAS=[
+[BP,["Noruega","Suecia","Finlandia","Dinamarca"],1,"Suecia. Capital: Estocolmo","se"],
+[BP,["Uruguay","Israel","Finlandia","Grecia"],3,"Grecia. Capital: Atenas","gr"],
+[BP,["Turquía","Túnez","Pakistán","Azerbaiyán"],0,"Turquía. Capital: Ankara","tr"],
+[BP,["Jamaica","Kenia","Sudáfrica","Mozambique"],2,"Sudáfrica. Es de 1994, del fin del apartheid","za"],
+[BP,["China","Vietnam","Marruecos","Corea del Norte"],1,"Vietnam. Capital: Hanói","vn"],
+[BP,["Nepal","Bután","Sri Lanka","Bangladés"],0,"Nepal. Es la única bandera nacional que no es cuadrada ni rectangular","np"],
+[BP,["Irlanda","India","Níger","Costa de Marfil"],3,"Costa de Marfil. La de Irlanda tiene los colores al revés","ci"],
+[BP,["Malaui","Uganda","Kenia","Tanzania"],2,"Kenia. Lleva un escudo masái y dos lanzas","ke"],
+[BP,["Austria","Letonia","Polonia","Dinamarca"],1,"Letonia. Su franja blanca es más delgada que la de Austria","lv"],
+[BP,["Eslovaquia","Rusia","Serbia","Eslovenia"],3,"Eslovenia. Su escudo muestra el monte Triglav","si"]
 ];
 const SETS={
   biblia:{name:'Trivia Bíblica',q:BIBLIA,src:' (RVR1960)'},
-  peru:{name:'Historia del Perú',q:PERU,src:''}
+  peru:{name:'Historia del Perú',q:PERU,src:''},
+  comun:{name:'Conocimiento común',q:COMUN,src:''},
+  banderas:{name:'Banderas del mundo',q:BANDERAS,src:''}
 };
+// se descargan de antemano para que la bandera aparezca a la vez en todas las pantallas
+const flagImgs=BANDERAS.map(q=>{const i=new Image();i.src='/flags/'+q[4]+'.svg';return i});
 // puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
 const MAXP=100, STEP=3, MINP=65;
 const SECS=20, GRACE=800, L='ABCD', C='abcd';
@@ -361,6 +386,7 @@ function tick(){
 const boardHTML=()=>`<ol class="board">${ranking().map(c=>`<li class="${c.pos===1&&c.pts>0?'lead':''} ${c.id===S.id?'me':''}"><span class="pos">${c.pos}</span><span class="nm">${esc(c.name)}${c.id===S.id?' (tú)':''}</span><span class="pts">${c.pts}</span></li>`).join('')}</ol>`;
 const logo='<div class="logo" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div>';
 const qtag=()=>`<span class="tag">Pregunta ${room.qi+1} de ${total()}</span>`;
+const flag=()=>cur()[4]?`<img class="flag" src="/flags/${cur()[4]}.svg" alt="Bandera por adivinar">`:'';
 const padsReveal=()=>`<div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]} ${i===cur()[2]?'win':'off'}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div><p class="ref">${esc(cur()[3])}${set().src}</p>`;
 const END=`<div class="row danger"><button class="ghost" id="eg">Terminar este juego</button></div>
   <div class="confirm" id="egq" hidden><p>¿Terminar el juego ahora? Todos vuelven a la sala.</p><button id="egy">Sí, terminar</button><button class="sec" id="egn">Cancelar</button></div>`;
@@ -411,7 +437,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
       <ul class="people" id="cl"></ul>
       <h2>Elige qué jugar</h2>
       <div class="starts">${Object.entries(SETS).map(([k,x])=>`<button class="start ${k}" data-set="${k}">${x.name}</button>`).join('')}</div>
-      <p class="muted">15 preguntas, ${SECS} segundos cada una. Mientras más rápido aciertes, más puntos ganas. Cada juego empieza con el marcador en cero.</p>
+      <p class="muted">${BIBLIA.length} preguntas por tema, ${SECS} segundos cada una. Mientras más rápido aciertes, más puntos ganas. Cada juego empieza con el marcador en cero.</p>
       <details class="how"><summary>Cómo se juega</summary><ol>
         <li>Cada persona escanea el código con su celular y escribe su nombre.</li>
         <li>La pregunta sale en esta pantalla y en los celulares. Cada quien toca su respuesta.</li>
@@ -434,6 +460,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
   <div class="top"><div class="row"><span class="tag">${set().name}</span>${qtag()}</div><span class="clock" id="clock" aria-hidden="true"></span></div>
   <div class="time" aria-hidden="true"><i id="tb"></i></div>
   <h1 class="q">${esc(cur()[0])}</h1>
+  ${flag()}
   <div class="pads">${cur()[1].map((o,i)=>`<div class="pad ${C[i]}"><b>${L[i]}</b>${esc(o)}</div>`).join('')}</div>
   <div class="foot"><p id="ac" class="count" aria-live="polite"></p><button id="rv">Revelar respuesta<kbd>Espacio</kbd></button></div>
   <ul class="people" id="cl" style="margin-top:1rem"></ul>
@@ -443,6 +470,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
 'h-reveal':()=>`<div class="wrap">
   <div class="top"><div class="row"><span class="tag">${set().name}</span>${qtag()}</div></div>
   <h1 class="q">${esc(cur()[0])}</h1>
+  ${flag()}
   ${padsReveal()}
   <div class="foot"><h2 id="hit" class="count"></h2><button id="nx">${room.qi+1>=total()?'Ver resultados':'Siguiente pregunta'}<kbd>Espacio</kbd></button></div>
   <p class="muted" style="margin:.5rem 0 .7rem">Toca a un jugador para dar o quitar sus puntos.</p>
@@ -474,6 +502,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
   <div class="top">${qtag()}<span class="clock" id="clock" aria-hidden="true"></span></div>
   <div class="time" aria-hidden="true"><i id="tb"></i></div>
   <h1 class="q" style="font-size:clamp(1.3rem,6vw,1.9rem)">${esc(cur()[0])}</h1>
+  ${flag()}
   <div class="pads">${cur()[1].map((o,i)=>`<button class="pad ${C[i]}" data-v="${i}" aria-pressed="false"><b>${L[i]}</b>${esc(o)}</button>`).join('')}</div>
   <p class="status" id="st" aria-live="polite"></p>
 </div>`,
@@ -482,6 +511,7 @@ join:()=>`<div class="wrap narrow stack" style="padding-top:2.1rem">
   <div class="top" style="margin:0">${qtag()}<span class="tag" id="pos"></span></div>
   <div id="res" role="status"></div>
   <h1 class="q" style="font-size:clamp(1.2rem,5.4vw,1.65rem);margin:1.1rem 0">${esc(cur()[0])}</h1>
+  ${flag()}
   ${padsReveal()}
   <p class="muted">${room.qi+1>=total()?'Espera los resultados.':'Espera la siguiente pregunta.'}</p>
 </div>`,
