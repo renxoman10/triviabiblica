@@ -179,26 +179,26 @@ html.host .count{font-size:1.7rem}
 {
 // Subir este número (aquí y en api/room.js) con cada cambio de preguntas, puntaje o API:
 // las páginas que quedaron abiertas con la versión anterior se recargan solas.
-const VER='4';
+const VER='5';
 
 // ---------- Preguntas ----------
 // [pregunta, opciones, posición de la correcta (0 a 3), cita]. Siempre opción múltiple. Salen en este orden, de fácil a difícil. Base: Reina Valera 1960.
 const T=[
-["¿Quién construyó el arca?",["Moisés","Noé","Abraham","Salomón"],1,"Génesis 6:13-22"],
-["¿Con qué derribó David a Goliat?",["Una lanza","Un arco y una flecha","Una quijada de asno","Una honda y una piedra"],3,"1 Samuel 17:49"],
-["¿Cuántos apóstoles escogió Jesús?",["12","7","10","40"],0,"Lucas 6:13"],
-["¿A quién echaron en el foso de los leones?",["Jeremías","Sansón","Daniel","José"],2,"Daniel 6:16"],
-["¿En qué río fue bautizado Jesús?",["Nilo","Jordán","Éufrates","Tigris"],1,"Mateo 3:13"],
-["¿Qué mar cruzó Israel en seco al salir de Egipto?",["Mar Muerto","Mar de Galilea","Mar Rojo","Mar Mediterráneo"],2,"Éxodo 14:21-22; 15:4"],
-["¿A quién vendieron sus hermanos por veinte piezas de plata?",["José","Benjamín","Jacob","Esaú"],0,"Génesis 37:28"],
-["¿Qué discípulo dijo que no creería sin ver las heridas de Jesús?",["Felipe","Andrés","Natanael","Tomás"],3,"Juan 20:24-25"],
-["¿A quién resucitó Jesús cuando ya llevaba cuatro días en el sepulcro?",["Jairo","Lázaro","Dorcas","Esteban"],1,"Juan 11:17, 43-44"],
-["¿Qué profeta subió al cielo en un torbellino?",["Eliseo","Isaías","Elías","Ezequiel"],2,"2 Reyes 2:11"],
-["¿En qué isla estaba Juan cuando recibió la visión del Apocalipsis?",["Patmos","Malta","Chipre","Creta"],0,"Apocalipsis 1:9"],
-["¿Cómo se llamaba el siervo a quien Pedro le cortó la oreja derecha?",["Rufo","Alejandro","Cleofas","Malco"],3,"Juan 18:10"],
-["¿Quién fue elegido para tomar el lugar de Judas entre los apóstoles?",["Bernabé","Silas","Matías","Timoteo"],2,"Hechos 1:26"],
-["¿Qué joven se durmió mientras Pablo hablaba y cayó del tercer piso?",["Tíquico","Eutico","Epafras","Onésimo"],1,"Hechos 20:9"],
-["¿Qué juez de Israel era zurdo?",["Gedeón","Jefté","Otoniel","Aod"],3,"Jueces 3:15"]
+["¿Camino a qué ciudad se le apareció Jesús a Saulo?",["Antioquía","Damasco","Jerusalén","Roma"],1,"Hechos 9:3-5"],
+["¿Qué mujer escondió a los dos espías en Jericó?",["Rahab","Abigail","Dalila","Noemí"],0,"Josué 2:1-4"],
+["¿A quién obligaron a llevar la cruz de Jesús?",["José de Arimatea","Nicodemo","Barrabás","Simón de Cirene"],3,"Mateo 27:32"],
+["¿Cuántos años tenía Jesús cuando lo hallaron en el templo entre los doctores de la ley?",["7","10","12","15"],2,"Lucas 2:42-46"],
+["¿Con cuántos hombres venció Gedeón a los madianitas?",["300","1.000","10.000","32.000"],0,"Jueces 7:7"],
+["¿Qué profeta reprendió a David por su pecado con Betsabé?",["Samuel","Gad","Natán","Eliseo"],2,"2 Samuel 12:7-9"],
+["¿Qué general sirio se sanó de lepra al zambullirse en el Jordán?",["Sísara","Naamán","Joab","Abner"],1,"2 Reyes 5:1, 14"],
+["¿Qué rey vio una mano que escribía en la pared?",["Nabucodonosor","Darío","Ciro","Belsasar"],3,"Daniel 5:1, 5"],
+["¿Qué mujer de Tiatira vendía púrpura?",["Priscila","Dorcas","Febe","Lidia"],3,"Hechos 16:14"],
+["¿Quién mató a Sísara con una estaca de la tienda?",["Débora","Jael","Atalía","Mical"],1,"Jueces 4:21"],
+["¿A qué rey le añadió Dios quince años de vida?",["Ezequías","Josafat","Asa","Acab"],0,"2 Reyes 20:5-6; Isaías 38:5"],
+["¿Qué profeta se casó con Gomer?",["Amós","Joel","Oseas","Miqueas"],2,"Oseas 1:2-3"],
+["¿Quién fue el padre de Matusalén?",["Lamec","Set","Jared","Enoc"],3,"Génesis 5:21"],
+["¿Qué rey de Judá comenzó a reinar a los siete años?",["Joás","Josías","Manasés","Uzías"],0,"2 Reyes 11:21"],
+["¿Cómo se llamaba la abuela de Timoteo?",["Eunice","Loida","Claudia","Evodia"],1,"2 Timoteo 1:5"]
 ];
 // puntos por acierto: el más rápido recibe MAXP y cada siguiente STEP menos, nunca menos de MINP
 const MAXP=100, STEP=3, MINP=65;
